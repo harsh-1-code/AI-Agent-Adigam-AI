@@ -37,7 +37,7 @@ services:
           - key: DATABASE_URL
             sync: false
           - key: AI_PROVIDER
-            value: claude
+            value: gemini
           - key: ANTHROPIC_API_KEY
             sync: false
           # Gemini also powers embeddings (hybrid retrieval) and speech-to-text, whichever

@@ -61,7 +61,7 @@ Variables that are not in the blueprint can be added in the dashboard when neede
 
 | Variable | When |
 |---|---|
-| `AI_PROVIDER=gemini` with `GEMINI_API_KEY` | To use Gemini instead of Claude |
+| `AI_PROVIDER=claude` with `ANTHROPIC_API_KEY` | To use Claude instead of Gemini (`AI_PROVIDER=claude` with `ANTHROPIC_API_KEY`) |
 | `GEMINI_API_KEY` alone | Enables embeddings and hybrid retrieval with either provider. Without it, search is full-text only. |
 | `AI_MODEL_HIGH`, `AI_MODEL_STANDARD` | To change models per task |
 | `MAX_IN_FLIGHT` | Per-instance concurrency before shedding. Default 256. |

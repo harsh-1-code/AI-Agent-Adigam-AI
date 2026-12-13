@@ -6,14 +6,11 @@
 
 ### An adaptive exam-prep tutor that finds the wrong idea behind a wrong answer, then aims the next questions at that idea to see whether it still holds.
 
-**[Agentic AI Hackathon](https://theproductspace.in/agentic-ai-hackathon) · Product Space**<br/>
-Problem Statement 02 — Adaptive exam-prep tutor with a learner model
-
 [![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)](server)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](frontend)
 [![PostgreSQL](https://img.shields.io/badge/Postgres-RLS%20on%20every%20table-4169E1?logo=postgresql&logoColor=white)](database)
 [![Redis](https://img.shields.io/badge/Redis-rate%20limits%20%C2%B7%20queue-DC382D?logo=redis&logoColor=white)](server/internal/ratelimit)
-[![Claude AI](https://img.shields.io/badge/AI-Claude-D97757)](server/internal/ai)
+[![Gemini API](https://img.shields.io/badge/AI-Gemini-4285F4?logo=googlegemini&logoColor=white)](server/internal/ai)
 
 **[Open the live app → adigam.vercel.app](https://adigam.vercel.app)**
 
@@ -96,15 +93,15 @@ signs in with the same password, e.g. `ananya.iyer@adigam.example`.
 
 ---
 
-## Problem statement 02: Adaptive exam-prep tutor with a learner model
+## Learner model-based adaptive tutor
 
 | # | Requirement | Where in the app | How it works |
 |---|---|---|---|
 | 1 | **Diagnostic** | **Knowledge Check** (`/assessment`) | A broad paper: 15 questions by default (6 to 25), one per topic, at most 4 per subject, round-robin across subjects heaviest exam weight first. Subjects with no questions are named instead of silently skipped. Answers go into the same attempt log as practice. [`assessment/diagnostic.go`](server/internal/assessment/diagnostic.go) |
 | 2 | **Concept graph** | **Concept Map** (`/concept-map`) | Topics with prerequisite edges (the seeded syllabus has 4 chapters and 28 concepts), each coloured by the learner's mastery (strong 70+, weak under 40). Prerequisites steer the next topic too: if a prerequisite of the top-ranked topic is below 60 mastery, it is practised first. For uploaded course material, Claude builds the course map (topics, key concepts, prerequisites). [`adaptive/recommendation.go`](server/internal/adaptive/recommendation.go) |
 | 3 | **Per-concept mastery** | Dashboard, Concept Map, feedback after every answer | **Recomputed from the attempt log** after every answer, never incremented in place: 0.4 × recent accuracy (last 10) + 0.25 × historical accuracy + 0.25 × difficulty-weighted accuracy (easy 1, medium 2, hard 3) + 0.1 × consistency. With little evidence the score is pulled towards a neutral 35 (weight n/(n+5)), and a topic idle for 30 days loses up to 15%. [`learner/mastery.go`](server/internal/learner/mastery.go) |
-| 4 | **Targeted question generation + difficulty calibration** | **Practice** | Claude writes questions (MCQ, multi-select, numeric, short answer) and labels every wrong option with the misconception that leads to it. Each one is **re-solved independently** and shown only if both answers agree. Difficulty is **measured**: each question has an **Elo rating** that each learner's first answer moves (K = max(0.15, 0.6/√(n+1))); repeats do not count. Until **5 learners** have answered it, the author's easy/medium/hard label decides its level; after that, its measured rating does. Within a level, questions are served nearest the rating this learner should get right **70%** of the time. [`learner/calibration.go`](server/internal/learner/calibration.go) |
-| 5 | **Misconception detection from reasoning** | **Why did you choose this?** box in Practice | Claude judges the learner's one line as **sound**, **flawed** or **missing**, names the wrong belief (reusing a known label when one fits), quotes the evidence and replies. The reasoning outranks the option: a wrong answer reasoned soundly is a slip with no misconception, and a right answer given for a wrong reason still records the wrong idea. [`web/practice/reasoning.go`](server/internal/web/practice/reasoning.go) |
+| 4 | **Targeted question generation + difficulty calibration** | **Practice** | Gemini writes questions (MCQ, multi-select, numeric, short answer) and labels every wrong option with the misconception that leads to it. Each one is **re-solved independently** and shown only if both answers agree. Difficulty is **measured**: each question has an **Elo rating** that each learner's first answer moves (K = max(0.15, 0.6/√(n+1))); repeats do not count. Until **5 learners** have answered it, the author's easy/medium/hard label decides its level; after that, its measured rating does. Within a level, questions are served nearest the rating this learner should get right **70%** of the time. [`learner/calibration.go`](server/internal/learner/calibration.go) |
+| 5 | **Misconception detection from reasoning** | **Why did you choose this?** box in Practice | Gemini judges the learner's one line as **sound**, **flawed** or **missing**, names the wrong belief (reusing a known label when one fits), quotes the evidence and replies. The reasoning outranks the option: a wrong answer reasoned soundly is a slip with no misconception, and a right answer given for a wrong reason still records the wrong idea. [`web/practice/reasoning.go`](server/internal/web/practice/reasoning.go) |
 | 6 | **Spaced repetition** | **Revision** (`/revision`) | **SM-2 per topic**, graded by measured accuracy rather than self-rating: pass at 80%, lapse under 50% (back to 1 day), 1.2× growth in between. Intervals 1 → 3 → × ease (1.3 to 3.0), at most 60 days, and **capped so every review lands before the exam date** (with a 1-day buffer). [`learner/srs.go`](server/internal/learner/srs.go) |
 | 7 | **Teacher dashboard** | **Groups → class → Open class dashboard** (`/classes/:id`) | KPIs, **class-wide gaps ranked by priority = (1 − avg/100) × (0.5 + share below 50%) × (1 + downstream/5)**, where downstream counts the later topics that depend on it. Misconceptions with up to 3 students' own quotes, a student × topic heatmap (weakest first) and an AI re-teach plan. [`groups/class.go`](server/internal/groups/class.go) |
 
@@ -117,14 +114,14 @@ dashboard counts how many are fixed.
 [`web/practice/misconceptions.go`](server/internal/web/practice/misconceptions.go)
 
 **Deterministic where it can be.** Mastery, difficulty, scheduling, selection, grading of choice and numeric
-answers, and gap priority are plain Go arithmetic with unit tests. Claude is used where language is needed:
+answers, and gap priority are plain Go arithmetic with unit tests. Gemini is used where language is needed:
 writing and checking questions, reading reasoning, explaining.
 
 ---
 
 ## How the AI is used
 
-Adigam uses **Claude AI** for the language work below ([`server/internal/ai`](server/internal/ai)).
+Adigam uses the **Gemini API** for the language work below ([`server/internal/ai`](server/internal/ai)). Claude is also supported: set `AI_PROVIDER=claude` and `ANTHROPIC_API_KEY`.
 
 | Call | What it does | Guardrails |
 |---|---|---|
@@ -161,7 +158,7 @@ flowchart LR
     API -. verify token .-> AU
     API --> PG[(Postgres on Supabase<br/>row-level security on every table)]
     API --> R[(Redis<br/>auth cache · rate limits<br/>generation locks · ingestion stream)]
-    API --> C[[Claude API]]
+    API --> C[[Gemini API]]
 ```
 
 | Part | What it is |
@@ -171,7 +168,7 @@ flowchart LR
 | [`server/internal/adaptive`](server/internal/adaptive) | Next best action, difficulty choice, question selection |
 | [`server/internal/assessment`](server/internal/assessment) | Grading, diagnostic paper, mock tests |
 | [`server/internal/groups`](server/internal/groups) | Class gaps, heatmap rows, the brief for the re-teach plan |
-| [`server/internal/ai`](server/internal/ai) | Claude client, prompts, scope gate, grounded tutor |
+| [`server/internal/ai`](server/internal/ai) | Gemini client, prompts, scope gate, grounded tutor |
 | [`server/internal/web`](server/internal/web) | HTTP handlers: `learning` (goals, plan, classes), `practice` (attempts, questions, reasoning), `content` (material, tutor, flashcards) |
 | [`server/internal/store`](server/internal/store), `shed`, `ratelimit`, `jobs` | SQL, overload shedding (503 + `Retry-After` past 256 requests in flight), per-learner quotas, Redis Streams ingestion queue |
 | [`database/`](database) | Migrations `000` to `036`, seeds, SQL tests |
@@ -397,7 +394,9 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/seed/demo_class.sql
 | `SUPABASE_SECRET_KEY` | Storage for uploaded files (server only, never in the frontend) |
 | `DATABASE_URL` | Postgres connection (Supabase session or transaction pooler) |
 | `DB_POOL_MODE` | Optional: `transaction` when `DATABASE_URL` is the transaction pooler |
-| `ANTHROPIC_API_KEY` | Claude key (without it, AI routes answer 503 and the rest works) |
+| `AI_PROVIDER` | `gemini` (default) or `claude` |
+| `GEMINI_API_KEY` | Gemini key for the AI features (without it, AI routes answer 503 and the rest works) |
+| `ANTHROPIC_API_KEY` | Claude key, used only when `AI_PROVIDER=claude` |
 | `AI_MODEL_HIGH`, `AI_MODEL_STANDARD` | Optional: override the model for each tier |
 | `REDIS_URL` | Redis connection |
 | `MAX_IN_FLIGHT` | Optional: requests per instance before shedding |
@@ -424,7 +423,6 @@ In Supabase, add your local frontend URL to the Auth redirect URLs for password 
 
 **Adigam AI** · ADAPT · LEARN · MASTER
 
-Entry for the Agentic AI Hackathon by Product Space · Problem Statement 02
 
 <sub>All rights reserved. See [LICENSE](LICENSE).</sub>
 

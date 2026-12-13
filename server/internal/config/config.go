@@ -22,7 +22,7 @@ type Config struct {
 	RedisURL               string
 	AnthropicAPIKey        string // optional: AI features degrade without it
 	GeminiAPIKey           string
-	AIProvider             string // claude (default) or gemini
+	AIProvider             string // gemini (default) or claude
 	AIModelHigh            string // optional model overrides
 	AIModelStandard        string
 
@@ -44,7 +44,7 @@ func Load() (*Config, error) {
 		RedisURL:               get("REDIS_URL", "redis://localhost:6379/0"),
 		AnthropicAPIKey:        os.Getenv("ANTHROPIC_API_KEY"),
 		GeminiAPIKey:           os.Getenv("GEMINI_API_KEY"),
-		AIProvider:             get("AI_PROVIDER", "claude"),
+		AIProvider:             get("AI_PROVIDER", "gemini"),
 		AIModelHigh:            os.Getenv("AI_MODEL_HIGH"),
 		AIModelStandard:        os.Getenv("AI_MODEL_STANDARD"),
 		MaxInFlight:            256,
