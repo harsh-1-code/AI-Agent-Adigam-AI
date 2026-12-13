@@ -370,9 +370,10 @@ router, not of learner endpoints or the hosted deployment.
 # Run from the repo root.
 export DATABASE_URL=...                    # your Supabase Postgres connection string (also goes in server/.env)
 
-# 1. Database: every migration in filename order, then the syllabus, then the demo class
+# 1. Database: every migration in filename order, then the syllabus, the question bank and the demo class
 for f in database/migrations/*.sql; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f "$f"; done
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/seed/class10_physics.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/seed/demo_questions.sql
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/seed/demo_class.sql
 
 # 2. API (separate terminal; it stays in the foreground)
