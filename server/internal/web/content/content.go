@@ -28,7 +28,7 @@ import (
 )
 
 const (
-	// 40 MB holds a full textbook; Claude's own PDF limit is 32 MB, and a larger book still has
+	// 40 MB holds a full textbook; the model's own PDF limit is 32 MB, and a larger book still has
 	// its text indexed, only its figures are skipped.
 	maxUpload   = 40 << 20
 	maxCaptions = 5 << 20

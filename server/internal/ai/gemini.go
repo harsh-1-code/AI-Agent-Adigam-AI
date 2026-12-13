@@ -1,10 +1,9 @@
 package ai
 
-// Gemini as a second provider, over its REST API with the standard library — no SDK needed
-// for the one call we make. Selected with AI_PROVIDER=gemini; everything above Client is
-// unchanged, so callers never know which model answered.
+// The model API over REST with the standard library, no SDK needed for the one call we make.
+// Everything above Client is unchanged, so callers never know which model answered.
 //
-// Differences from Claude worth knowing:
+// Things worth knowing:
 //   - Structured output uses responseJsonSchema, which takes our JSON Schemas as they are.
 //   - A safety block arrives as finishReason SAFETY/PROHIBITED_CONTENT (or a blocked prompt),
 //     not a refusal stop reason; there is no server-side fallback, so it maps to AI_REFUSED.
@@ -28,7 +27,7 @@ import (
 
 const geminiBase = "https://generativelanguage.googleapis.com/v1beta/models/"
 
-// geminiModels mirrors the Claude split. Defaults are models the free tier serves; Pro is not
+// geminiModels is the default per Quality. Defaults are models the free tier serves; Pro is not
 // on the free tier (429). Override with AI_MODEL_HIGH / AI_MODEL_STANDARD.
 var geminiModels = map[Quality]string{
 	High:     "gemini-3.5-flash",
@@ -116,7 +115,7 @@ func (g *gemini) send(ctx context.Context, req Request) (Response, error) {
 		}
 		body.Contents = append(body.Contents, gContent{Role: role, Parts: []gPart{{Text: t.Content}}})
 	}
-	// Files first, then the prompt, as for Claude.
+	// Files first, then the prompt, so the model reads them before the question.
 	var parts []gPart
 	for _, f := range req.Attachments {
 		if f.Label != "" {
@@ -184,7 +183,7 @@ func (g *gemini) send(ctx context.Context, req Request) (Response, error) {
 	}, nil
 }
 
-// geminiRetries matches the Claude SDK's default: busy (503) and rate-limited (429) answers
+// geminiRetries matches the usual SDK default: busy (503) and rate-limited (429) answers
 // are common on the free tier and usually clear within seconds.
 const geminiRetries = 2
 

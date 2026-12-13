@@ -11,7 +11,7 @@ redis-cli -p 6390 ping >/dev/null 2>&1 || redis-server --port 6390 --bind 127.0.
   env -i PATH=/usr/bin:/bin HOME=$HOME PORT=4600 \
     SUPABASE_URL=http://127.0.0.1:5545 SUPABASE_PUBLISHABLE_KEY=scale1m-local SUPABASE_SECRET_KEY= \
     DATABASE_URL="postgres://postgres@localhost:5544/postgres?sslmode=disable${POOL:+&pool_max_conns=$POOL}" \
-    REDIS_URL=redis://127.0.0.1:6390/0 ANTHROPIC_API_KEY= GEMINI_API_KEY= CORS_ORIGINS=http://localhost:4600 \
+    REDIS_URL=redis://127.0.0.1:6390/0 GEMINI_API_KEY= CORS_ORIGINS=http://localhost:4600 \
     ${MAX_IN_FLIGHT:+MAX_IN_FLIGHT=$MAX_IN_FLIGHT} \
     nohup $S/adigam-api >$S/api.log 2>&1 & echo $! >$S/api.pid; }
 for i in 1 2 3 4 5 6 7 8 9 10; do curl -sf http://localhost:4600/api/v1/health/deep >/dev/null && break; sleep 0.5; done

@@ -31,7 +31,7 @@ Logs are `$S/pg.log`, `$S/api.log`, `$S/stubauth.log` and `$S/redis.log`. psql: 
 The API is started with `env -i` and nothing else in its environment:
 `PORT=4600 SUPABASE_URL=http://127.0.0.1:5545 SUPABASE_PUBLISHABLE_KEY=scale1m-local SUPABASE_SECRET_KEY=
 DATABASE_URL=postgres://postgres@localhost:5544/postgres?sslmode=disable REDIS_URL=redis://127.0.0.1:6390/0
-ANTHROPIC_API_KEY= GEMINI_API_KEY= CORS_ORIGINS=http://localhost:4600`. Its working directory is `$S`, which has no `.env`, so `config.LoadDotenv(".env")` loads nothing.
+GEMINI_API_KEY= CORS_ORIGINS=http://localhost:4600`. Its working directory is `$S`, which has no `.env`, so `config.LoadDotenv(".env")` loads nothing.
 The API has only one database setting, `DATABASE_URL`. Admin queries and per-user queries (`db.AsUser`: `SET LOCAL ROLE authenticated` plus `request.jwt.claims`) share that one pool, so RLS is enforced exactly as on Supabase.
 
 ## Auth

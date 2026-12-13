@@ -168,23 +168,19 @@ func TestScannedPDFThatCannotBeReadFailsWithAReason(t *testing.T) {
 	}
 }
 
-// Reads the testdata scan with the real model. GEMINI_LIVE=1 (free tier) or AI_LIVE=1 (Claude).
+// Reads the testdata scan with the real model. GEMINI_LIVE=1 (free tier).
 func TestScannedPDFLive(t *testing.T) {
-	settings := ai.Settings{Provider: "gemini", GeminiKey: getenv("GEMINI_API_KEY")}
-	switch {
-	case os.Getenv("AI_LIVE") != "":
-		settings = ai.Settings{Provider: "claude", AnthropicKey: getenv("ANTHROPIC_API_KEY")}
-	case os.Getenv("GEMINI_LIVE") == "":
-		t.Skip("set GEMINI_LIVE=1 or AI_LIVE=1 to call the real API")
+	if os.Getenv("GEMINI_LIVE") == "" {
+		t.Skip("set GEMINI_LIVE=1 to call the real API")
 	}
-	client := ai.New(settings)
+	client := ai.New(ai.Settings{GeminiKey: getenv("GEMINI_API_KEY")})
 	if client == nil {
-		t.Skip("no API key for " + settings.Provider)
+		t.Skip("no GEMINI_API_KEY")
 	}
 	chunks, err := ocrSvc(client).ingestPDF(context.Background(), scannedPDF(t, 1, nil), false)
 	must(t, err)
 	text := strings.ToLower(pagesOf(chunks)[1])
-	t.Logf("%s read page 1 as: %q", settings.Provider, text)
+	t.Logf("gemini read page 1 as: %q", text)
 	for _, want := range []string{"hashing", "hash table", "bucket", "load factor"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("OCR text lacks %q", want)

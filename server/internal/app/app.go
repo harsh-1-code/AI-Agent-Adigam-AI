@@ -18,7 +18,7 @@ type Deps struct {
 	DB    *db.DB
 	Redis *redis.Client
 	Auth  *auth.Verifier
-	AI    *ai.Client // nil when ANTHROPIC_API_KEY is unset; ai methods then return AI_UNAVAILABLE
+	AI    *ai.Client // nil when GEMINI_API_KEY is unset; ai methods then return AI_UNAVAILABLE
 	// Embed is nil when GEMINI_API_KEY is unset: excerpts are then searched by their words only.
 	Embed *ai.Embedder
 	Mux   *http.ServeMux

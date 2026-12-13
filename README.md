@@ -40,7 +40,7 @@
 | Role | Email | Password |
 |---|---|---|
 | Teacher | `teacher@adigam.example` | `AdigamDemo#2026` |
-| Student | `ayush.kumar@adigam.example` | `AdigamDemo#2026` |
+| Student | `harsh.kumar@adigam.example` | `AdigamDemo#2026` |
 
 Or press **Try the demo → As a student / As a teacher** on the sign-in page.
 
@@ -58,7 +58,7 @@ signs in with the same password, e.g. `ananya.iyer@adigam.example`.
 1. **Teacher dashboard.** Sign in as the teacher: the dashboard opens with **Your class → Open class
    dashboard** (also under **Groups → Class 10-B · Physics**). You see class-wide gaps ranked by priority, the misconceptions behind them in students' own
    words, and a student × topic heatmap. Press **Generate re-teach plan** for a timed lesson and student groups.
-2. **Practice with reasoning.** Sign out and sign in as the student (Ayush). The dashboard's **Do this next** says which
+2. **Practice with reasoning.** Sign out and sign in as the student (Harsh). The dashboard's **Do this next** says which
    topic to practise and why. Open **Practice → Start practice**, choose an option and fill in **Why did you
    choose this?** before **Submit answer**. Under each question, **Why this question** says why it was picked
    and at what level. The feedback shows the likely misconception, a reply to your reasoning, the explanation
@@ -98,7 +98,7 @@ signs in with the same password, e.g. `ananya.iyer@adigam.example`.
 | # | Requirement | Where in the app | How it works |
 |---|---|---|---|
 | 1 | **Diagnostic** | **Knowledge Check** (`/assessment`) | A broad paper: 15 questions by default (6 to 25), one per topic, at most 4 per subject, round-robin across subjects heaviest exam weight first. Subjects with no questions are named instead of silently skipped. Answers go into the same attempt log as practice. [`assessment/diagnostic.go`](server/internal/assessment/diagnostic.go) |
-| 2 | **Concept graph** | **Concept Map** (`/concept-map`) | Topics with prerequisite edges (the seeded syllabus has 4 chapters and 28 concepts), each coloured by the learner's mastery (strong 70+, weak under 40). Prerequisites steer the next topic too: if a prerequisite of the top-ranked topic is below 60 mastery, it is practised first. For uploaded course material, Claude builds the course map (topics, key concepts, prerequisites). [`adaptive/recommendation.go`](server/internal/adaptive/recommendation.go) |
+| 2 | **Concept graph** | **Concept Map** (`/concept-map`) | Topics with prerequisite edges (the seeded syllabus has 4 chapters and 28 concepts), each coloured by the learner's mastery (strong 70+, weak under 40). Prerequisites steer the next topic too: if a prerequisite of the top-ranked topic is below 60 mastery, it is practised first. For uploaded course material, Gemini builds the course map (topics, key concepts, prerequisites). [`adaptive/recommendation.go`](server/internal/adaptive/recommendation.go) |
 | 3 | **Per-concept mastery** | Dashboard, Concept Map, feedback after every answer | **Recomputed from the attempt log** after every answer, never incremented in place: 0.4 × recent accuracy (last 10) + 0.25 × historical accuracy + 0.25 × difficulty-weighted accuracy (easy 1, medium 2, hard 3) + 0.1 × consistency. With little evidence the score is pulled towards a neutral 35 (weight n/(n+5)), and a topic idle for 30 days loses up to 15%. [`learner/mastery.go`](server/internal/learner/mastery.go) |
 | 4 | **Targeted question generation + difficulty calibration** | **Practice** | Gemini writes questions (MCQ, multi-select, numeric, short answer) and labels every wrong option with the misconception that leads to it. Each one is **re-solved independently** and shown only if both answers agree. Difficulty is **measured**: each question has an **Elo rating** that each learner's first answer moves (K = max(0.15, 0.6/√(n+1))); repeats do not count. Until **5 learners** have answered it, the author's easy/medium/hard label decides its level; after that, its measured rating does. Within a level, questions are served nearest the rating this learner should get right **70%** of the time. [`learner/calibration.go`](server/internal/learner/calibration.go) |
 | 5 | **Misconception detection from reasoning** | **Why did you choose this?** box in Practice | Gemini judges the learner's one line as **sound**, **flawed** or **missing**, names the wrong belief (reusing a known label when one fits), quotes the evidence and replies. The reasoning outranks the option: a wrong answer reasoned soundly is a slip with no misconception, and a right answer given for a wrong reason still records the wrong idea. [`web/practice/reasoning.go`](server/internal/web/practice/reasoning.go) |
@@ -121,7 +121,7 @@ writing and checking questions, reading reasoning, explaining.
 
 ## How the AI is used
 
-Adigam uses the **Gemini API** for the language work below ([`server/internal/ai`](server/internal/ai)). Claude is also supported: set `AI_PROVIDER=claude` and `ANTHROPIC_API_KEY`.
+Adigam uses the **Gemini API** for the language work below ([`server/internal/ai`](server/internal/ai)).
 
 | Call | What it does | Guardrails |
 |---|---|---|
@@ -394,9 +394,7 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/seed/demo_class.sql
 | `SUPABASE_SECRET_KEY` | Storage for uploaded files (server only, never in the frontend) |
 | `DATABASE_URL` | Postgres connection (Supabase session or transaction pooler) |
 | `DB_POOL_MODE` | Optional: `transaction` when `DATABASE_URL` is the transaction pooler |
-| `AI_PROVIDER` | `gemini` (default) or `claude` |
 | `GEMINI_API_KEY` | Gemini key for the AI features (without it, AI routes answer 503 and the rest works) |
-| `ANTHROPIC_API_KEY` | Claude key, used only when `AI_PROVIDER=claude` |
 | `AI_MODEL_HIGH`, `AI_MODEL_STANDARD` | Optional: override the model for each tier |
 | `REDIS_URL` | Redis connection |
 | `MAX_IN_FLIGHT` | Optional: requests per instance before shedding |

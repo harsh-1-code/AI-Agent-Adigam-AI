@@ -89,7 +89,7 @@ def once():
         'effective_cache_size', 'max_connections', 'synchronous_commit', 'fsync', 'wal_level',
         'random_page_cost', 'jit', 'max_worker_processes', 'max_parallel_workers_per_gather') order by name""")
     api = {"pid": int(open(os.path.join(S, "api.pid")).read()),
-           "env": sh("sh", "-c", f"ps eww -o command= -p $(cat {S}/api.pid) | tr ' ' '\\n' | grep -E '^(PORT|DATABASE_URL|REDIS_URL|SUPABASE_URL|MAX_IN_FLIGHT|ANTHROPIC_API_KEY|GEMINI_API_KEY)=' || true").splitlines()}
+           "env": sh("sh", "-c", f"ps eww -o command= -p $(cat {S}/api.pid) | tr ' ' '\\n' | grep -E '^(PORT|DATABASE_URL|REDIS_URL|SUPABASE_URL|MAX_IN_FLIGHT|GEMINI_API_KEY)=' || true").splitlines()}
     return {"machine": machine, "postgres_settings": settings, "api": api}
 
 

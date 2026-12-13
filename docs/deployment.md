@@ -55,19 +55,17 @@ Render asks once for every variable marked `sync: false` and stores it encrypted
 | `CORS_ORIGINS` | `https://<your-site>.vercel.app`: the web app's origin, with no trailing slash. Comma-separate further origins. |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | From Supabase |
 | `DATABASE_URL` | Transaction-pooler connection string |
-| `ANTHROPIC_API_KEY` | Claude key. The API runs without one, but AI routes then answer 503. |
+| `GEMINI_API_KEY` | Gemini key. The API runs without one, but AI routes then answer 503. |
 
 Variables that are not in the blueprint can be added in the dashboard when needed:
 
 | Variable | When |
 |---|---|
-| `AI_PROVIDER=claude` with `ANTHROPIC_API_KEY` | To use Claude instead of Gemini (`AI_PROVIDER=claude` with `ANTHROPIC_API_KEY`) |
 | `GEMINI_API_KEY` alone | Enables embeddings and hybrid retrieval with either provider. Without it, search is full-text only. |
 | `AI_MODEL_HIGH`, `AI_MODEL_STANDARD` | To change models per task |
 | `MAX_IN_FLIGHT` | Per-instance concurrency before shedding. Default 256. |
 
-The API refuses to start without `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `DATABASE_URL`, or
-when `AI_PROVIDER` is anything other than `claude` or `gemini`.
+The API refuses to start without `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `DATABASE_URL`.
 
 The platform health check is left off on the free plan: with one instance, a single slow check takes
 the service out of rotation. Point monitors at `/api/v1/health/deep`, which also checks the
@@ -149,6 +147,6 @@ Then, in a browser:
 | Every request is 401 | `SUPABASE_URL` or publishable key mismatch between the API and the web app |
 | `EMAXCONNSESSION` or connection errors under load | Session pooler with several instances. Switch to `:6543` and `DB_POOL_MODE=transaction`, or lower `?pool_max_conns=`. |
 | Uploads answer 503 `STORAGE_UNAVAILABLE` | `SUPABASE_SECRET_KEY` is not set |
-| AI routes answer 503 `AI_UNAVAILABLE` | No key for the selected `AI_PROVIDER` |
+| AI routes answer 503 `AI_UNAVAILABLE` | No `GEMINI_API_KEY` |
 | Sources stay *processing* | Workers cannot read the queue. Check `REDIS_URL` and `/health/deep` (`redis: false`). On restart, sources stuck in `processing` with no queued job are re-queued. If the job could not be queued at all, the source shows *failed*: delete it and add it again. |
 | 503 `SERVER_BUSY` | The instance is at `MAX_IN_FLIGHT`. Add instances or raise the limit. |

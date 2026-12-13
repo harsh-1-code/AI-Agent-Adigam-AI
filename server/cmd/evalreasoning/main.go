@@ -130,7 +130,7 @@ func run(inPath, outDir string) error {
 	defer database.Close()
 	client := ai.New(cfg.AISettings())
 	if client == nil {
-		return errors.New("no API key for AI_PROVIDER " + cfg.AIProvider)
+		return errors.New("GEMINI_API_KEY is not set")
 	}
 	d := &app.Deps{Cfg: cfg, DB: database, AI: client}
 	questions := store.NewAttempts(database.Admin)

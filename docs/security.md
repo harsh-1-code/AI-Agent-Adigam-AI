@@ -62,7 +62,7 @@ Mock test feedback and misconceptions are written only at marking time. Details 
 |---|---|---|
 | `SUPABASE_SECRET_KEY` | API only (Storage) | **Yes** |
 | `DATABASE_URL` (owner credentials) | API only | **Yes** |
-| `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` | API only | **Yes** |
+| `GEMINI_API_KEY` | API only | **Yes** |
 | `REDIS_URL` | API only | **Yes** |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | API and browser (`VITE_…`) | No. Public by design; every table is behind RLS and grants. |
 | `VITE_API_URL` | Browser | No |

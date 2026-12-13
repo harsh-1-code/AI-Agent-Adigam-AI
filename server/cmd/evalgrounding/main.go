@@ -22,7 +22,7 @@
 // -ingest adds the six sources for that learner first and reads them in this process; titles
 // must match the test set's "source" names, which is why the command does it rather than a person.
 //
-// -dry-run checks the test set and the database, and runs retrieval alone (no Claude, no cost).
+// -dry-run checks the test set and the database, and runs retrieval alone (no model calls, no cost).
 package main
 
 import (
@@ -71,7 +71,7 @@ type testItem struct {
 func main() {
 	user := flag.String("user", "", "learner uuid whose course material is searched")
 	ingest := flag.Bool("ingest", false, "add and read the six course sources for -user first")
-	dryRun := flag.Bool("dry-run", false, "check the test set and database and run retrieval only; no Claude calls, no output files")
+	dryRun := flag.Bool("dry-run", false, "check the test set and database and run retrieval only; no model calls, no output files")
 	testset := flag.String("testset", "../eval/testset.json", "test set to run")
 	out := flag.String("out", "../eval/results", "directory for grounding.jsonl and grounding-summary.json")
 	flag.Parse()
@@ -111,7 +111,7 @@ func run(userID string, ingest, dryRun bool, testsetPath, outDir string) error {
 
 	client := ai.New(cfg.AISettings())
 	if client == nil && (ingest || !dryRun) {
-		return errors.New("ANTHROPIC_API_KEY is not set")
+		return errors.New("GEMINI_API_KEY is not set")
 	}
 	sources := store.NewSources(database.Admin)
 	if ingest && !dryRun {
@@ -178,7 +178,7 @@ func run(userID string, ingest, dryRun bool, testsetPath, outDir string) error {
 			}
 			fmt.Printf("%s %s retrieved=%d %s\n", item.ID, item.Type, len(retrieved), hit)
 		}
-		fmt.Printf("dry run: retrieval hit rate %d/%d in-material; Claude not called, nothing written\n", hits, in)
+		fmt.Printf("dry run: retrieval hit rate %d/%d in-material; no model call, nothing written\n", hits, in)
 		return nil
 	}
 

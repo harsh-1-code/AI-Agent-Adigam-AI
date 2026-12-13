@@ -26,7 +26,7 @@ import (
 )
 
 const (
-	// Claude reads PDFs up to 100 pages in one request; past that, figures are skipped, text is
+	// The model reads PDFs up to 100 pages in one request; past that, figures are skipped, text is
 	// not, and scanned pages are not read (OCR sends the whole file too).
 	maxPDFPagesForFigures = 100
 	// A page with fewer letters and digits than this is taken to be scanned and read by OCR.

@@ -1,7 +1,7 @@
 // Package adaptive decides what a learner should do next: which topic, what kind of
 // session, at what difficulty, and which questions to serve for it.
 //
-// Deterministic. No AI is involved in the decision -- Claude is only ever asked to explain
+// Deterministic. No AI is involved in the decision -- the model is only ever asked to explain
 // a decision that has already been made here, so the reasoning stays inspectable and the
 // same inputs always give the same answer.
 package adaptive

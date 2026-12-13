@@ -1,7 +1,7 @@
 # Architecture
 
 Adigam AI is a React single-page app, a stateless Go API, Postgres on Supabase (with row-level
-security on every table), Redis, Supabase Storage and one AI provider (Claude or Gemini).
+security on every table), Redis, Supabase Storage and the Gemini API.
 
 Related documents: [grounding](grounding.md) · [learner model](learner-model.md) · [API](api.md) ·
 [database](database.md) · [security](security.md) · [deployment](deployment.md)
@@ -14,7 +14,7 @@ Related documents: [grounding](grounding.md) · [learner model](learner-model.md
 | API | `server/cmd/api` | Go `net/http` server. Mounts three route groups, starts the ingestion workers, serves `/api/v1/health` and `/api/v1/health/deep`. |
 | Route groups | `server/internal/web/{learning,practice,content}` | HTTP handlers. Each package has a `routes()` table that `Register` mounts through `app.Deps.Authed`. |
 | Engines | `internal/learner`, `adaptive`, `planning`, `assessment`, `readiness`, `goals`, `groups`, `curriculum` | Pure, deterministic Go. No database and no AI calls. |
-| AI | `internal/ai` | `claude.go`, `gemini.go` (one interface, selected by `AI_PROVIDER`), `embed.go` (Gemini embeddings), `prompts.go`, `tutor.go` (grounded answering), `validate/` (checks on generated questions). |
+| AI | `internal/ai` | `client.go` (shared types, `Quality`, JSON and text calls), `gemini.go` (the REST client), `embed.go` (Gemini embeddings), `prompts.go`, `tutor.go` (grounded answering), `validate/` (checks on generated questions). |
 | Extraction | `internal/sources` | PDF, PPTX, WebVTT/SRT and YouTube captions turned into located text. No model calls. |
 | Data access | `internal/store`, `internal/db` | SQL for every table, written with pgx v5. `db.DB` provides `Admin` and `AsUser`. |
 | Infrastructure | `internal/auth`, `ratelimit`, `shed`, `jobs`, `httpx`, `config` | Token verification, per-learner quotas, overload shedding, the Redis Streams queue, the response envelope, environment config. |
@@ -33,7 +33,7 @@ flowchart LR
     A1 & A2 --> R[(Redis<br/>auth cache · rate limits<br/>jobs:ingest stream)]
     A1 & A2 -- Admin / AsUser --> PG[(Postgres<br/>RLS · pgvector)]
     A1 & A2 --> ST[(Storage<br/>course-sources)]
-    A1 & A2 --> AI[[Claude or Gemini]]
+    A1 & A2 --> AI[[Gemini API]]
     A1 & A2 --> EM[[Gemini embeddings]]
     R -. XREADGROUP .-> W[Ingestion workers<br/>inside every API process]
     W --> PG & ST & AI & EM
@@ -157,17 +157,16 @@ What a job does for each format is described in [grounding.md](grounding.md#inge
 
 ## AI provider
 
-`ai.New(cfg.AISettings())` returns one client for either provider. Callers ask for a **quality** level, not a model:
+`ai.New(cfg.AISettings())` returns the Gemini client (nil without `GEMINI_API_KEY`). Callers ask for a **quality** level, not a model:
 
-| Quality | Claude default | Gemini default | Used for |
-|---|---|---|---|
-| `High` | `claude-opus-5-5` | `gemini-3.5-flash` | Output that becomes stored data: generated questions, answer checks, course maps, curricula. |
-| `Standard` | `claude-sonnet-5-5` | `gemini-3.5-flash-lite` | Output a person reads and judges: tutor answers, translation, rubric grading, flashcards, figure descriptions. |
+| Quality | Default model | Used for |
+|---|---|---|
+| `High` | `gemini-3.5-flash` | Output that becomes stored data: generated questions, answer checks, course maps, curricula. |
+| `Standard` | `gemini-3.5-flash-lite` | Output a person reads and judges: tutor answers, translation, rubric grading, flashcards, figure descriptions. |
 
 - `AI_MODEL_HIGH` and `AI_MODEL_STANDARD` override the defaults.
-- Claude: structured outputs use `output_config.format` with a JSON Schema. A refusal is detected through `stop_reason`, and server-side fallbacks re-run a declined request on another model.
 - Gemini: when the High model is busy, the call falls back to the Standard model.
-- Without a key for the selected provider, `Deps.AI` is nil and AI routes answer 503 `AI_UNAVAILABLE`. Everything else keeps working.
+- Without `GEMINI_API_KEY`, `Deps.AI` is nil and AI routes answer 503 `AI_UNAVAILABLE`. Everything else keeps working.
 - Embeddings always come from Gemini (`gemini-embedding-2`, 768 dimensions) when `GEMINI_API_KEY` is set. Without it, retrieval falls back to words only.
 
 ## Design rules

@@ -11,7 +11,7 @@ func TestGeminiLive(t *testing.T) {
 	if os.Getenv("GEMINI_LIVE") == "" {
 		t.Skip("set GEMINI_LIVE=1 to call the real API")
 	}
-	c := New(Settings{Provider: "gemini", GeminiKey: os.Getenv("GEMINI_API_KEY")})
+	c := New(Settings{GeminiKey: os.Getenv("GEMINI_API_KEY")})
 	ctx := context.Background()
 
 	var out struct {
