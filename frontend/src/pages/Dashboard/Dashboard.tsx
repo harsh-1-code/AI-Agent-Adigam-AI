@@ -67,7 +67,7 @@ export default function Dashboard() {
                 learner saw was a dashboard that opened with nothing. The name is added when it is
                 there and a nudge to set one when it is not, which is both friendlier and a route to
                 fixing it. The heading is only held back until the request settles, to avoid a flash
-                of "Welcome back" before "Welcome back, Ayush". */}
+                of "Welcome back" before "Welcome back, Harsh". */}
             {!profile.loading && (
                 <div className="spread" style={{ alignItems: 'flex-start', gap: 16 }}>
                     <div style={{ minWidth: 0 }}>

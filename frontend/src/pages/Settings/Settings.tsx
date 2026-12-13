@@ -158,7 +158,7 @@ export default function Settings() {
                         id="displayName"
                         value={name}
                         maxLength={60}
-                        placeholder="Ayush"
+                        placeholder="Harsh"
                         disabled={saving}
                         onChange={(e) => setName(e.target.value)}
                     />

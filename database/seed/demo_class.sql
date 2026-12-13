@@ -4,7 +4,7 @@
 -- by a demo teacher, with 24 demo students on the Class 10 Physics syllabus. Every student has
 -- a diagnostic paper plus practice over the last ~10 days: attempts with reasoning and its verdict,
 -- per-topic concept_mastery (the app's own formula), mistake_patterns (a few since fixed: see
--- fixedAt), revision_schedule and profile habits; Ayush Kumar's paper is also stored as a
+-- fixedAt), revision_schedule and profile habits; Harsh Kumar's paper is also stored as a
 -- finished Knowledge Check. Class-wide story: current gets "used up" (~75%), parallel adds
 -- resistance (~45%), light bends away in a denser medium (~35%), higher wattage means higher
 -- resistance (~30%), myopia needs a convex lens (~25%); electricity is the weakest chapter.
@@ -16,10 +16,10 @@
 --
 -- Logins (all accounts): password AdigamDemo#2026
 --   teacher: teacher@adigam.example   class invite code: TENTHB
---   students: firstname.lastname@adigam.example, e.g. ayush.kumar@adigam.example
+--   students: firstname.lastname@adigam.example, e.g. harsh.kumar@adigam.example
 --
 -- Students (holds = misconceptions simulated for them):
---   Ayush Kumar      242 answers; holds mc-current-used-up, mc-parallel-increases-r, mc-normal-ray-bends, mc-fuse-high-melting-point
+--   Harsh Kumar      242 answers; holds mc-current-used-up, mc-parallel-increases-r, mc-normal-ray-bends, mc-fuse-high-melting-point
 --   Ananya Iyer      70 answers; holds mc-parallel-increases-r, mc-bends-away-in-denser, mc-stars-flicker-themselves
 --   Vihaan Gupta     236 answers; holds mc-current-used-up, mc-parallel-increases-r, mc-myopia-convex-lens, mc-ignore-sign-convention, mc-field-along-wire
 --   Diya Patel       136 answers; holds mc-planets-twinkle, mc-short-circuit-low-current
@@ -56,7 +56,7 @@ insert into auth.users
      raw_user_meta_data, created_at, updated_at, confirmation_token, email_change, email_change_token_new, recovery_token)
 values
     ('00000000-0000-0000-0000-000000000000', 'c8ddb293-2ebf-4978-8ebb-14d95b8724fc', 'authenticated', 'authenticated', 'teacher@adigam.example', extensions.crypt('AdigamDemo#2026', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Kavita Rao"}', now() - interval '12 days', now(), '', '', '', ''),
-    ('00000000-0000-0000-0000-000000000000', 'a61b8bfe-2647-470c-847a-4a4d5ff122d6', 'authenticated', 'authenticated', 'ayush.kumar@adigam.example', extensions.crypt('AdigamDemo#2026', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Ayush Kumar"}', now() - interval '12 days', now(), '', '', '', ''),
+    ('00000000-0000-0000-0000-000000000000', 'a61b8bfe-2647-470c-847a-4a4d5ff122d6', 'authenticated', 'authenticated', 'harsh.kumar@adigam.example', extensions.crypt('AdigamDemo#2026', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Harsh Kumar"}', now() - interval '12 days', now(), '', '', '', ''),
     ('00000000-0000-0000-0000-000000000000', 'c4717e10-d9ce-4597-83bf-80643640a752', 'authenticated', 'authenticated', 'ananya.iyer@adigam.example', extensions.crypt('AdigamDemo#2026', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Ananya Iyer"}', now() - interval '12 days', now(), '', '', '', ''),
     ('00000000-0000-0000-0000-000000000000', 'fffc169d-bf34-4ef7-86fe-dd2d45560b68', 'authenticated', 'authenticated', 'vihaan.gupta@adigam.example', extensions.crypt('AdigamDemo#2026', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Vihaan Gupta"}', now() - interval '12 days', now(), '', '', '', ''),
     ('00000000-0000-0000-0000-000000000000', '66a1445d-47eb-49b3-8fe1-06997e4273bf', 'authenticated', 'authenticated', 'diya.patel@adigam.example', extensions.crypt('AdigamDemo#2026', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"full_name":"Diya Patel"}', now() - interval '12 days', now(), '', '', '', ''),
@@ -84,7 +84,7 @@ values
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 values
     ('4a29c095-6d3d-406e-8add-01e8fec21ce4', 'c8ddb293-2ebf-4978-8ebb-14d95b8724fc', 'c8ddb293-2ebf-4978-8ebb-14d95b8724fc', '{"sub":"c8ddb293-2ebf-4978-8ebb-14d95b8724fc","email":"teacher@adigam.example","email_verified":true}', 'email', now(), now(), now()),
-    ('f6e76325-c8ec-4bca-8344-232ff74ad27c', 'a61b8bfe-2647-470c-847a-4a4d5ff122d6', 'a61b8bfe-2647-470c-847a-4a4d5ff122d6', '{"sub":"a61b8bfe-2647-470c-847a-4a4d5ff122d6","email":"ayush.kumar@adigam.example","email_verified":true}', 'email', now(), now(), now()),
+    ('f6e76325-c8ec-4bca-8344-232ff74ad27c', 'a61b8bfe-2647-470c-847a-4a4d5ff122d6', 'a61b8bfe-2647-470c-847a-4a4d5ff122d6', '{"sub":"a61b8bfe-2647-470c-847a-4a4d5ff122d6","email":"harsh.kumar@adigam.example","email_verified":true}', 'email', now(), now(), now()),
     ('702972dd-f837-4b2a-8bf0-5c396c27cfc0', 'c4717e10-d9ce-4597-83bf-80643640a752', 'c4717e10-d9ce-4597-83bf-80643640a752', '{"sub":"c4717e10-d9ce-4597-83bf-80643640a752","email":"ananya.iyer@adigam.example","email_verified":true}', 'email', now(), now(), now()),
     ('ed86eea8-71dd-4889-8f9b-a7913e75e236', 'fffc169d-bf34-4ef7-86fe-dd2d45560b68', 'fffc169d-bf34-4ef7-86fe-dd2d45560b68', '{"sub":"fffc169d-bf34-4ef7-86fe-dd2d45560b68","email":"vihaan.gupta@adigam.example","email_verified":true}', 'email', now(), now(), now()),
     ('e0755697-9365-4823-8e06-8acdfbe63db1', '66a1445d-47eb-49b3-8fe1-06997e4273bf', '66a1445d-47eb-49b3-8fe1-06997e4273bf', '{"sub":"66a1445d-47eb-49b3-8fe1-06997e4273bf","email":"diya.patel@adigam.example","email_verified":true}', 'email', now(), now(), now()),

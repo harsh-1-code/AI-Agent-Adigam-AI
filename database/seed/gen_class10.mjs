@@ -126,7 +126,7 @@ const shuffle = (xs) => xs.map((x) => [rand(), x]).sort((a, b) => a[0] - b[0]).m
 
 const TEACHER = { key: "teacher", name: "Kavita Rao", email: "teacher@adigam.example" };
 const NAMES = [
-  "Ayush Kumar", "Ananya Iyer", "Vihaan Gupta", "Diya Patel", "Arjun Reddy", "Saanvi Nair", "Reyansh Verma",
+  "Harsh Kumar", "Ananya Iyer", "Vihaan Gupta", "Diya Patel", "Arjun Reddy", "Saanvi Nair", "Reyansh Verma",
   "Myra Khan", "Kabir Singh", "Aadhya Rao", "Ishaan Mehta", "Kiara Das", "Rohan Joshi", "Meera Pillai",
   "Aditya Kulkarni", "Pari Chopra", "Vivaan Bose", "Anika Menon", "Krish Agarwal", "Navya Saxena",
   "Dev Malhotra", "Riya Banerjee", "Om Tiwari", "Tara Fernandes",
@@ -286,13 +286,13 @@ function simulate(index) {
   // gets differs by student and topic, and a few are never started, so the app's mastery formula
   // puts each topic somewhere of its own instead of leaving most of them one diagnostic answer
   // away from its 35% prior.
-  const habit = index === 0 ? 1 : 0.55 + rand() * 0.45; // Ayush, whom the demo signs in as, studies daily
+  const habit = index === 0 ? 1 : 0.55 + rand() * 0.45; // Harsh, whom the demo signs in as, studies daily
   const lastDay = index > 0 && rand() < 0.25 ? 3 + Math.floor(rand() * 3) : 0;
   const focus = new Set(shuffle(CHAPTERS.map((ch) => ch.id)).slice(0, 2));
   const tried = new Set(attempts.map((a) => a.q.concept));
   const skipped = new Set(shuffle(CONCEPTS.filter((c) => !focus.has(c.chapter) && !tried.has(c.id)))
     .slice(0, 1 + Math.floor(rand() * 3)).map((c) => c.id));
-  // Ayush has not yet been back to the topics where the Knowledge Check caught a misconception the
+  // Harsh has not yet been back to the topics where the Knowledge Check caught a misconception the
   // bank can still aim a question at, so the app's targeted questions wait for him there.
   if (index === 0) for (const c of CONCEPTS) if (aimable(attempts, c.id)) skipped.add(c.id);
   const interest = new Map(CONCEPTS.map((c) =>
